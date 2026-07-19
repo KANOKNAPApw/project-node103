@@ -13,23 +13,17 @@
 </head>
 
 <body>
-
-
     <nav class="navbar navbar-expand-lg bg-body-tertiary">
         <div class="container-fluid">
-            <div class="card">
-                <div class="card-body">
-                    <a class="navbar-brand" href="#">ระบบคลังหนังสือ</a>
-                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
-                        data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                        <span class="navbar-toggler-icon"></span>
-                </div>
-            </div>
+            <a class="navbar-brand" href="#">ระบบคลังหนังสือ</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false"
+                aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
             </button>
-            <div class="collapse navbar-collapse " id="navbarSupportedContent">
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0"></ul>
-                <button class="btn btn-outline-danger " onclick="logout()" type="button">
+                <button class="btn btn-outline-danger" onclick="logout()" type="button">
                     Logout
                 </button>
             </div>
@@ -91,18 +85,20 @@
                     <thead>
                         <tr>
                             <th scope="col"># ID</th>
-                            <th scope="col">ชื่อผู้เเต่ง</th>
                             <th scope="col">ชื่อหนังสือ</th>
+                            <th scope="col">ชื่อผู้แต่ง</th>
                             <th scope="col">ปีที่พิมพ์</th>
                             <th scope="col">ราคา</th>
                         </tr>
                     </thead>
                     <tbody id="table_detail">
+
                     </tbody>
                 </table>
             </div>
         </div>
     </div>
+
     <script>
         add_books = async (event) => {
             event.preventDefault();
@@ -110,55 +106,56 @@
             const author = document.querySelector("#author").value;
             const published_year = document.querySelector("#published_year").value;
             const price = document.querySelector("#price").value;
-
             try {
                 const token = localStorage.getItem('token');
-                const res = await fetch(`http://localhost:3000/api/books`, {
+                const res = await fetch(`/api/book`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                         'Authorization': `Bearer ${token}`
                     },
-            body: JSON.stringify({ title, author, published_year, price })
-        });
-        const data = await res.json();
-        alert("เพื่มหนังสือเเล้ว");
+                    body: JSON.stringify({ title, author, published_year, price })
+                });
+
+                const data = await res.json();
+                alert("เพิ่มหนังสือสำเร็จ");
+
+                read_book();
+                // alert(data.messsage);
             } catch (error) {
-            console.log(error);
-            alert("เเตก");
-        }
+                console.log(error);
+                alert("เกิดข้อผิดพลาด");
+
+            }
         };
 
         read_book = async () => {
             try {
                 const token = localStorage.getItem('token');
-                const res = await fetch(`http://localhost:3000/api/books`, {
+                const res = await fetch(`/api/book`, {
                     method: 'GET',
                     headers: {
                         'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${ token }`
+                        'Authorization': `Bearer ${token}`
                     }
                 });
-        const result = await res.json();
-        let table = '';
-        result.data.forEach(e => {
-            table += `
-            <tr>
+                const result = await res.json();
+                let table = '';
+                result.data.forEach(e => {
+                    table += `
+              <tr>
                 <td>${e.id}</th>
                 <td>${e.title}</td>
                 <td>${e.author}</td>
                 <td>${e.published_year}</td>
                 <td>${e.price}</td>
-            </tr> `
-        });
-        document.querySelector("#table_detail").innerHTML = table
+              </tr>`
+                });
+                document.querySelector("#table_detail").innerHTML = table
             } catch (error) {
-            console.log(error);
-            alert("เเตก");
+                console.log(error);
+            }
         }
-        };
-
-
         main = () => {
             const token = localStorage.getItem("token");
             if (!token) {
@@ -166,6 +163,8 @@
                 // http://localhost/
                 window.location.href = "./";
             }
+
+            read_book()
         };
 
         logout = () => {
@@ -175,6 +174,8 @@
                 window.location.href = "./";
             }
         };
+
+        main();
     </script>
 </body>
 
